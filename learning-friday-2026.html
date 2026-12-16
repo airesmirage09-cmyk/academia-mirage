@@ -284,6 +284,8 @@ html{scroll-behavior:smooth}
 @keyframes tap{0%,100%{transform:translate(0,0)}50%{transform:translate(-4px,-5px)}}
 .rate-lbl.empty{color:#76777a;font-style:italic}
 @media (min-width:721px){.rate-row{grid-template-columns:minmax(0,1fr) auto 170px}}
+.ses-bar.miss{border-color:#b8001f;box-shadow:0 0 0 4px #fde8ec}
+.sc.rated{border-color:#222933;box-shadow:0 10px 26px rgba(17,20,26,.08)}
 </style>
 </head>
 <body>
@@ -314,8 +316,8 @@ var DEFAULT_SESSIONS = [
 ].map(function (s, i) { return { id: i + 1, title: s[0], speaker: s[1], img: '', pending: /pendiente/i.test(s[0] + s[1]) }; });
 
 var O = {
-  dir: ['Cadena de Suministros', 'Comercial', 'Administración y Finanzas', 'Recursos Humanos', 'Direcciones y Gerencias Staff', 'SAAG Automotive', 'Cashpital', 'Otros Negocios', 'Prefiero no responder'],
-  loc: ['Corporativo', 'Guadalajara', 'Monterrey', 'Querétaro', 'Veracruz', 'Hermosillo', 'Mexicali', 'Culiacán', 'Mérida', 'Acatlán', 'Otra ubicación', 'Prefiero no responder'],
+  dir: ['Cadena de Suministros', 'Comercial', 'Administración y Finanzas', 'Recursos Humanos', 'Direcciones y Gerencias Staff', 'SAAG Automotive', 'Cashpital', 'Otros Negocios'],
+  loc: ['Corporativo', 'Guadalajara', 'Monterrey', 'Querétaro', 'Veracruz', 'Hermosillo', 'Mexicali', 'Culiacán', 'Mérida', 'Acatlán', 'Colombia', 'Otra ubicación', 'Prefiero no responder'],
   part: ['Ninguna', 'De 1 a 5 sesiones', 'De 6 a 10 sesiones', 'De 11 a 15 sesiones', 'De 16 a 19 sesiones'],
   applied: ['Sí, en mi vida personal', 'Sí, en mi trabajo', 'Sí, tanto en mi vida personal como profesional', 'Todavía no, pero tengo intención de hacerlo', 'No'],
   topics: ['Inteligencia artificial aplicada al trabajo', 'Excel y Power BI', 'Finanzas personales e inversiones', 'Ahorro, créditos y administración de deudas', 'Emprendimiento e innovación', 'Liderazgo y desarrollo de equipos', 'Inteligencia emocional', 'Manejo del estrés y ansiedad', 'Salud mental', 'Nutrición y alimentación saludable', 'Actividad física y bienestar', 'Comunicación efectiva y asertiva', 'Negociación y resolución de conflictos', 'Productividad y administración del tiempo', 'Desarrollo profesional y plan de carrera', 'Trabajo en equipo', 'Servicio al cliente', 'Ventas y estrategias comerciales', 'Tecnología y transformación digital', 'Ciberseguridad', 'Conocimiento de productos Mirage', 'Seguridad y prevención de accidentes', 'Primeros auxilios', 'Afore, pensiones y jubilación', 'Infonavit y créditos hipotecarios', 'Equilibrio entre vida personal y laboral', 'Relaciones familiares y crianza positiva', 'Cultura organizacional y valores', 'Otros temas'],
@@ -326,42 +328,43 @@ var O = {
   formato: ['Conferencias virtuales', 'Talleres interactivos', 'Paneles con especialistas', 'Entrevistas con expertos', 'Sesiones prácticas', 'Combinación de diferentes formatos'],
   barreras: ['Carga de trabajo', 'Horario de las sesiones', 'Falta de tiempo', 'Temas poco relacionados con mis intereses', 'Problemas de conexión', 'Falta de comunicación', 'Ninguno', 'Otros'],
   cont: ['Definitivamente sí', 'Probablemente sí', 'Indiferente', 'Probablemente no', 'Definitivamente no'],
+  mejoras: ['Grabar las sesiones para verlas después', 'Avisar con más anticipación fechas y temas', 'Sesiones más prácticas y dinámicas', 'Más tiempo para preguntas', 'Compartir material de apoyo descargable', 'Temas más relacionados con mi puesto', 'Invitar a especialistas externos', 'Entregar constancia de participación', 'Mejorar audio y conexión', 'Horarios más flexibles', 'Nada, así está bien', 'Otra mejora'],
   motivos: ['Carga de trabajo', 'Horario de las sesiones', 'Falta de tiempo', 'No me enteré de las sesiones', 'Temas poco relacionados con mis intereses', 'Problemas de conexión', 'Me incorporé recientemente a Grupo Mirage', 'Otro motivo']
 };
 var GEN = ['Calidad general de las sesiones', 'Relevancia de los temas impartidos', 'Preparación y conocimiento de los expositores', 'Claridad de las explicaciones', 'Organización y comunicación de las sesiones', 'Horario de las sesiones', 'Duración de las sesiones', 'Variedad de los temas', 'Utilidad para el desarrollo personal', 'Utilidad para el desarrollo profesional'];
 var SAT = ['Muy insatisfecho', 'Insatisfecho', 'Regular', 'Satisfecho', 'Muy satisfecho'];
 var SSC = ['Deficiente', 'Regular', 'Buena', 'Muy buena', 'Excelente'];
-var STEP_LBL = { s1: 'General', mot: 'Motivos', s2: 'Evaluación', s3: 'Sesiones', s4: 'Impacto', s5: '2027', s6: 'Preferencias' };
+var STEP_LBL = { s1: 'General', mot: 'Motivos', s2: 'Evaluación', s3: 'Sesiones', s4: 'Impacto y mejora', s5: '2027' };
 
 /* Textos de preguntas (el panel puede modificarlos y marcar si son obligatorias) */
 var Q = {
-  dir: ['¿A qué dirección perteneces?', true], loc: ['¿Cuál es tu ubicación o centro de trabajo?', true],
+  dir: ['¿A qué área perteneces?', true], loc: ['¿Cuál es tu ubicación o centro de trabajo?', true],
   part: ['¿En cuántas sesiones de Learning Friday participaste durante 2026?', true],
   mot: ['¿Por qué motivos no pudiste participar?', true],
   gen: ['Evaluación general de Learning Friday 2026', true],
   growth: ['¿Qué tanto consideras que Learning Friday contribuyó a tu crecimiento durante 2026?', true],
-  ses: ['Califica las sesiones en las que participaste', true],
+  ses: ['Califica las sesiones a las que asististe', true],
   top: ['¿Cuáles fueron las tres sesiones que más valor te aportaron?', false],
   applied: ['¿Has aplicado algún conocimiento adquirido en Learning Friday?', true],
   story: ['Comparte algún aprendizaje que hayas puesto en práctica gracias a Learning Friday.', false],
   nps: ['¿Qué tan probable es que recomiendes Learning Friday a otro compañero?', true],
   topics: ['¿Qué temas te gustaría que se impartieran durante 2027?', true],
-  props: ['Si pudieras proponer una nueva conferencia para Learning Friday 2027, ¿cuál sería?', false],
+  props: ['¿Te gustaría proponer algún otro tema?', false],
   resume: ['¿Existe algún tema impartido durante 2026 que te gustaría retomar o profundizar en 2027?', false],
   speaker: ['¿Te gustaría participar como expositor en alguna sesión de Learning Friday?', true],
   horario: ['¿Qué horario prefieres para las sesiones?', true], dur: ['¿Cuál consideras que es la duración ideal de las sesiones?', true],
   freq: ['¿Con qué frecuencia te gustaría participar?', true], formato: ['¿Qué formato prefieres?', true],
-  barreras: ['¿Qué factores dificultan tu participación?', true], mejora: ['¿Qué mejorarías del programa Learning Friday?', false],
+  barreras: ['¿Qué factores dificultan tu participación?', true], mejoras: ['¿Qué mejorarías del programa Learning Friday?', true],
   cont: ['¿Te gustaría que Learning Friday continuara durante 2027?', true]
 };
 function qt(id) { return S.cfgQ[id] && S.cfgQ[id].t ? S.cfgQ[id].t : Q[id][0]; }
 function qr(id) { return S.cfgQ[id] && typeof S.cfgQ[id].r === 'boolean' ? S.cfgQ[id].r : Q[id][1]; }
 
 function blank() {
-  return { dir: null, loc: null, part: null, gen: {}, growth: null, ses: {}, top: [], applied: null, story: '', nps: null,
+  return { dir: '', loc: null, part: null, gen: {}, growth: null, ses: {}, top: [], applied: null, story: '', nps: null,
     topics: [], p1: '', p2: '', p3: '', resume: [], speaker: null, speakerTopic: '', cName: '', cMail: '',
     horario: null, horarioOtro: '', dur: null, freq: null, formato: null, barreras: [], barOtro: '', mejora: '', cont: null,
-    motivos: [], motivoOtro: '' };
+    motivos: [], motivoOtro: '', areaOtra: '', locOtra: '', mejoras: [] };
 }
 
 var S = { step: 'welcome', tried: false, sending: false, pop: '', err: '', a: blank(), sessions: DEFAULT_SESSIONS, cfgQ: {},
@@ -371,7 +374,7 @@ var S = { step: 'welcome', tried: false, sending: false, pop: '', err: '', a: bl
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function pad(n) { return String(n).padStart(2, '0'); }
 function active() { return S.sessions.filter(function (s) { return !s.pending; }); }
-function path() { return S.a.part === 'Ninguna' ? ['s1', 'mot', 's5', 's6'] : ['s1', 's2', 's3', 's4', 's5', 's6']; }
+function path() { return S.a.part === 'Ninguna' ? ['s1', 'mot', 's5'] : ['s1', 's2', 's3', 's4', 's5']; }
 function token() {
   if (S.testMode) return 'prueba-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
   var t = null;
@@ -392,25 +395,23 @@ var ICON_LOCK = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" str
 function missing(step) {
   var a = S.a, m = {};
   function need(id, cond) { if (qr(id) && cond) m[id] = 1; }
-  if (step === 's1') { if (!a.dir) m.dir = 1; if (!a.loc) m.loc = 1; if (!a.part) m.part = 1; }
+  if (step === 's1') { if (String(a.dir).trim().length < 2) m.dir = 1; if (!a.loc || (a.loc === 'Otra ubicación' && a.locOtra.trim().length < 2)) m.loc = 1; if (!a.part) m.part = 1; }
   if (step === 'mot') need('mot', !a.motivos.length);
   if (step === 's2') { need('gen', GEN.some(function (_, i) { return !a.gen[i]; })); need('growth', !a.growth); }
-  if (step === 's3' && qr('ses')) active().forEach(function (s) { if (!a.ses[s.id]) m['ses' + s.id] = 1; });
-  if (step === 's4') { need('applied', !a.applied); need('nps', a.nps === null); need('top', !a.top.length); need('story', !a.story.trim()); }
-  if (step === 's5') { need('topics', !a.topics.length); need('speaker', !a.speaker); need('props', !(a.p1 || a.p2 || a.p3).trim()); need('resume', !a.resume.length); }
-  if (step === 's6') { ['horario', 'dur', 'freq', 'formato', 'cont'].forEach(function (k) { need(k, !a[k]); }); need('barreras', !a.barreras.length); need('mejora', !a.mejora.trim()); }
+  if (step === 's3') need('ses', !active().some(function (s) { return typeof a.ses[s.id] === 'number'; }));
+  if (step === 's4') { need('applied', !a.applied); need('nps', a.nps === null); need('barreras', !a.barreras.length); need('mejoras', !a.mejoras.length); }
+  if (step === 's5') { need('topics', !a.topics.length); need('speaker', !a.speaker); need('props', !a.p1.trim()); need('resume', !a.resume.length); }
   return m;
 }
 function frac(step) {
   var a = S.a, act = active();
   var f = {
-    s1: [a.dir, a.loc, a.part].filter(Boolean).length / 3,
+    s1: [String(a.dir).trim(), a.loc, a.part].filter(Boolean).length / 3,
     mot: a.motivos.length ? 1 : 0,
     s2: (GEN.filter(function (_, i) { return a.gen[i]; }).length + (a.growth ? 1 : 0)) / 11,
-    s3: act.length ? act.filter(function (s) { return a.ses[s.id]; }).length / act.length : 1,
-    s4: ((a.applied ? 1 : 0) + (a.nps !== null ? 1 : 0)) / 2,
-    s5: ((a.topics.length ? 1 : 0) + (a.speaker ? 1 : 0)) / 2,
-    s6: (['horario', 'dur', 'freq', 'formato', 'cont'].filter(function (k) { return a[k]; }).length + (a.barreras.length ? 1 : 0)) / 6
+    s3: act.some(function (s) { return typeof a.ses[s.id] === 'number'; }) ? 1 : 0,
+    s4: ((a.applied ? 1 : 0) + (a.nps !== null ? 1 : 0) + (a.barreras.length ? 1 : 0) + (a.mejoras.length ? 1 : 0)) / 4,
+    s5: ((a.topics.length ? 1 : 0) + (a.speaker ? 1 : 0)) / 2
   };
   return f[step] || 0;
 }
@@ -476,14 +477,14 @@ function vWelcome() {
   '<p>Queremos conocer tu experiencia, identificar nuestras oportunidades de mejora y construir contigo un programa 2027 que responda a tus intereses y necesidades.</p>' +
   '<p>Tu participación es fundamental para seguir impulsando una cultura de aprendizaje continuo en Grupo Mirage.</p></div>' +
   '<div class="rise d5 cta-row"><button type="button" class="btn btn-red btn-lg" data-act="start">Comenzar encuesta ' + ICON_ARROW + '</button>' +
-  '<span class="chip-d"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>5 a 8 minutos</span></div>' +
+  '<span class="chip-d"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>3 a 5 minutos</span></div>' +
   '<div class="rise d6 conf-note">' + ICON_LOCK + '<p>Las respuestas serán confidenciales y se utilizarán exclusivamente para mejorar nuestro programa de capacitación. No te pediremos nombre ni número de empleado.</p></div>' +
   '</div><div class="side-col rise d4"><div class="kpi-card">' +
   '<div class="kpi-top"><span class="disp kpi-20">' + active().length + '</span><span class="kpi-lbl">sesiones impartidas<br>durante 2026</span></div>' +
   '<div class="roll-box"><div class="roll">' + list.map(function (s) {
     return '<div class="roll-item"><span class="disp rn">' + pad(s.id) + '</span><div><span class="rt">' + esc(s.title) + '</span><span class="rs">' + esc(s.speaker) + '</span></div></div>';
   }).join('') + '</div></div>' +
-  '<div class="kpi-mini"><div><span class="disp">6</span><span>secciones</span></div><div><span class="disp">5–8</span><span>minutos</span></div><div><span class="disp">100%</span><span>anónima</span></div></div>' +
+  '<div class="kpi-mini"><div><span class="disp">5</span><span>secciones</span></div><div><span class="disp">3–5</span><span>minutos</span></div><div><span class="disp">100%</span><span>anónima</span></div></div>' +
   '</div></div></div>' +
   '<footer class="rise d6 hero-foot"><span>Grupo Mirage · Learning Friday 2026</span><strong>Acondicionamos tu vida</strong></footer>' +
   '</div></section>';
@@ -499,8 +500,11 @@ function vMessage(title, text) {
 
 function vS1(m) {
   return '<div class="sc-wrap">' + intro('Sección 1 de ' + path().length, 'Cuéntanos desde dónde participas', 'Solo lo necesario para segmentar resultados. No pedimos tu nombre ni número de empleado.') +
-    '<section class="' + cls(m, 'dir') + '">' + qHead('01', 'dir') + single('dir') + '</section>' +
-    '<section class="' + cls(m, 'loc') + '">' + qHead('02', 'loc') + single('loc') + '</section>' +
+    '<section class="' + cls(m, 'dir') + '">' + qHead('01', 'dir', 'Escribe tu área', 'Escribe el nombre de tu área. Al escribir te sugerimos algunas para elegir más rápido.') +
+    '<input id="f_dir" class="in" maxlength="80" data-field="dir" list="areas-sug" autocomplete="off" value="' + esc(S.a.dir) + '" placeholder="Por ejemplo: Almacén, Ventas, Crédito y Cobranza, Recursos Humanos…" aria-label="Escribe tu área">' +
+    '<datalist id="areas-sug">' + O.dir.map(function (x) { return '<option value="' + esc(x) + '"></option>'; }).join('') + '</datalist></section>' +
+    '<section class="' + cls(m, 'loc') + '">' + qHead('02', 'loc') + single('loc') +
+    (S.a.loc === 'Otra ubicación' ? '<div class="mt">' + input('locOtra', 'Escribe tu ubicación', 80, 'Ciudad, país o centro de trabajo') + '</div>' : '') + '</section>' +
     '<section class="' + cls(m, 'part') + '">' + qHead('03', 'part') + single('part') + '</section></div>';
 }
 function vMot(m) {
@@ -524,41 +528,38 @@ function vS2(m) {
 }
 function vS3(m) {
   var a = S.a, act = active();
+  var rated = act.filter(function (s) { return typeof a.ses[s.id] === 'number'; }).length;
   var cards = S.sessions.map(function (s) {
-    var v = a.ses[s.id];
-    var c = 'sc' + (v === 'np' ? ' np' : '') + (s.pending ? ' pend' : '') + (S.tried && !s.pending && !v && qr('ses') ? ' miss' : '');
+    var v = a.ses[s.id], on = typeof v === 'number';
+    var c = 'sc' + (s.pending ? ' pend' : '') + (on ? ' rated' : '');
     var poster = s.img
       ? '<div class="poster img"><img src="' + esc(s.img) + '" alt="Invitación: ' + esc(s.title) + '" loading="lazy"></div>'
       : '<div class="poster"><span class="p-tag">SESIÓN ' + pad(s.id) + '</span><span class="p-t">' + esc(s.title) + '</span><span class="p-num">' + pad(s.id) + '</span></div>';
-    var badge = typeof v === 'number' ? 'Evaluada' : (v === 'np' ? 'No participé' : '');
     var body = s.pending ? '<p class="pend-note">Capacitación confirmará esta sesión.</p>' :
       '<div class="sc-rate">' + stars(v, 'ses', 's' + s.id, true) +
-      '<div class="row-between"><span class="rate-lbl' + (typeof v === 'number' ? '' : ' empty') + '">' + (typeof v === 'number' ? SSC[v - 1] : (v === 'np' ? 'No participé' : 'Haz clic en una estrella')) + '</span>' +
-      '<button type="button" class="np-btn' + (v === 'np' ? ' on' : '') + '" data-act="np" data-k="' + s.id + '">No participé</button></div></div>';
-    return '<article class="' + c + '">' + poster + (badge ? '<span class="badge">' + ICON_CHECK + badge + '</span>' : '') +
+      '<div class="row-between"><span class="rate-lbl' + (on ? '' : ' empty') + '">' + (on ? SSC[v - 1] : 'Si asististe, califícala') + '</span>' +
+      (on ? '<button type="button" class="np-btn" data-act="clearSes" data-k="' + s.id + '">Quitar</button>' : '') + '</div></div>';
+    return '<article class="' + c + '">' + poster + (on ? '<span class="badge">' + ICON_CHECK + 'Evaluada</span>' : '') +
       '<div class="sc-body"><div class="sc-meta"><h3>' + esc(s.title) + '</h3><span>' + esc(s.speaker) + '</span></div>' + body + '</div></article>';
   }).join('');
-  return '<div class="sc-wrap">' + intro('Sección 3 de ' + path().length, 'Recordemos cada sesión', 'Califica las sesiones en las que participaste. Si no asististe, marca “No participé”: no afecta el promedio de la sesión.') +
-    starHint('<strong>Para calificar una sesión, haz clic en las estrellas de su tarjeta</strong> (de 1 a 5). Si no asististe, presiona <strong>“No participé”</strong>.') +
-    '<div class="ses-bar"><div class="ses-count"><span class="disp">' + act.filter(function (s) { return a.ses[s.id]; }).length + '<em>/' + act.length + '</em></span><span>sesiones respondidas<br>1 Deficiente · 2 Regular · 3 Buena · 4 Muy buena · 5 Excelente</span></div>' +
-    '<button type="button" class="btn btn-ghost sm" data-act="markRest">Marcar las demás como “No participé”</button></div>' +
+  return '<div class="sc-wrap">' + intro('Sección 3 de ' + path().length, 'Recordemos cada sesión', 'Califica <strong>solo las sesiones a las que asististe</strong>. Las que dejes sin calificar se toman como “no asistí” y no afectan su promedio.') +
+    starHint('<strong>Para calificar una sesión, haz clic en las estrellas de su tarjeta</strong> (de 1 a 5). Si no asististe, simplemente déjala sin calificar y sigue bajando.') +
+    '<div class="ses-bar' + (m.ses ? ' miss' : '') + '"><div class="ses-count"><span class="disp">' + rated + '</span><span>sesiones calificadas<br>1 Deficiente · 2 Regular · 3 Buena · 4 Muy buena · 5 Excelente</span></div>' +
+    (m.ses ? '<span class="err">Califica al menos una sesión a la que hayas asistido.</span>' : '') + '</div>' +
     '<div class="cards">' + cards + '</div></div>';
 }
 function vS4(m) {
   var a = S.a;
-  var rated = active().filter(function (s) { return typeof a.ses[s.id] === 'number'; });
-  var top = rated.map(function (s) {
-    var r = a.top.indexOf(s.id), full = r < 0 && a.top.length >= 3;
-    return '<button type="button" class="opt' + (r >= 0 ? ' on' : '') + (full ? ' off' : '') + '" data-act="top" data-k="' + s.id + '"><span class="mk rank">' + (r >= 0 ? r + 1 : '') + '</span><span class="col"><span>' + esc(s.title) + '</span><span class="tiny">' + '★'.repeat(a.ses[s.id]) + ' · ' + SSC[a.ses[s.id] - 1] + '</span></span></button>';
-  }).join('');
   var nps = ''; for (var v = 0; v <= 10; v++) nps += '<button type="button" class="nb' + (a.nps === v ? ' on' : '') + '" data-act="nps" data-v="' + v + '">' + v + '</button>';
-  var slots = [0, 1, 2].map(function (i) { return '<span class="slot' + (i < a.top.length ? ' on' : '') + '"></span>'; }).join('');
-  return '<div class="sc-wrap">' + intro('Sección 4 de ' + path().length, 'Lo que aprendiste, en acción', 'Queremos medir el impacto real de cada sesión en tu vida y en tu trabajo.') +
-    '<section class="' + cls(m, 'top') + '"><div class="row-between top">' + qHead('01', 'top', 'Elige al menos una', 'Elige hasta tres entre las sesiones que calificaste, en orden de importancia.') + '<div class="slots">' + slots + '</div></div>' +
-    (rated.length ? '<div class="opts">' + top + '</div>' : '<p class="empty-note">No calificaste sesiones en la sección anterior. Puedes regresar para hacerlo o continuar.</p>') + '</section>' +
-    '<section class="' + cls(m, 'applied') + '">' + qHead('02', 'applied') + single('applied') + '</section>' +
-    '<section class="' + cls(m, 'story') + '">' + qHead('03', 'story') + input('story', '', 600, 'Por ejemplo: qué aplicaste, dónde y qué resultado obtuviste.', true) + '<div class="counter"><span data-count="story">' + a.story.length + '</span>/600</div></section>' +
-    '<section class="' + cls(m, 'nps') + '">' + qHead('04', 'nps', null, '0 = Nada probable · 10 = Totalmente probable') + '<div class="nps">' + nps + '</div><div class="scale-ends"><span>Nada probable</span><span>Totalmente probable</span></div></section></div>';
+  var slots = [0, 1, 2].map(function (i) { return '<span class="slot' + (i < a.mejoras.length ? ' on' : '') + '"></span>'; }).join('');
+  return '<div class="sc-wrap">' + intro('Sección 4 de ' + path().length, 'Impacto y mejora', 'Cuatro preguntas rápidas para saber qué funcionó y qué debemos mejorar.') +
+    '<section class="' + cls(m, 'applied') + '">' + qHead('01', 'applied') + single('applied') + '</section>' +
+    '<section class="' + cls(m, 'nps') + '">' + qHead('02', 'nps', null, '0 = Nada probable · 10 = Totalmente probable') + '<div class="nps">' + nps + '</div><div class="scale-ends"><span>Nada probable</span><span>Totalmente probable</span></div></section>' +
+    '<section class="' + cls(m, 'barreras') + '">' + qHead('03', 'barreras', 'Elige al menos una opción', 'Puedes seleccionar varias opciones.') + '<div class="opts">' + multi('barreras', 8, 'Ninguno') + '</div>' +
+    (a.barreras.indexOf('Otros') >= 0 ? '<div class="mt">' + input('barOtro', '¿Qué otro factor? (opcional)', 160, 'Escribe aquí') + '</div>' : '') + '</section>' +
+    '<section class="' + cls(m, 'mejoras') + '"><div class="row-between top">' + qHead('04', 'mejoras', 'Elige al menos una opción', 'Elige hasta tres.') + '<div class="slots">' + slots + '</div></div>' +
+    '<div class="opts">' + multi('mejoras', 3, 'Nada, así está bien') + '</div>' +
+    (a.mejoras.indexOf('Otra mejora') >= 0 ? '<div class="mt">' + input('mejora', '¿Cuál? (opcional)', 300, 'Escribe tu sugerencia') + '</div>' : '') + '</section></div>';
 }
 function vS5(m) {
   var a = S.a;
@@ -567,32 +568,17 @@ function vS5(m) {
   var spk = O.speaker.map(function (l, i) { return '<button type="button" class="opt center' + (a.speaker === l ? ' on' : '') + '" data-act="single" data-k="speaker" data-i="' + i + '">' + l + '</button>'; }).join('');
   var yes = a.speaker === 'Sí' || a.speaker === 'Tal vez';
   return '<div class="sc-wrap">' +
-    '<div class="s5-hero"><div class="s5-ghost">2027</div><div class="s5-in"><span class="s5-k">SECCIÓN ' + (path().indexOf('s5') + 1) + ' DE ' + path().length + ' · CONSTRUYAMOS LEARNING FRIDAY 2027</span>' +
+    '<div class="s5-hero"><div class="s5-ghost">2027</div><div class="s5-in"><span class="s5-k">ÚLTIMA SECCIÓN · CONSTRUYAMOS LEARNING FRIDAY 2027</span>' +
     '<h2 class="disp s5-h">¡Tú decides qué queremos aprender en 2027!</h2><p>Cada tema que elijas se suma al ranking que usaremos para diseñar el calendario del próximo año.</p></div></div>' +
     '<section class="' + cls(m, 'topics') + '"><div class="row-between top">' + qHead('01', 'topics', 'Elige al menos un tema', 'Selecciona hasta cinco.') +
     '<div class="cnt"><span class="disp">' + a.topics.length + '<em>/5</em></span><div class="slots">' + slots + '</div></div></div><div class="pills">' + multi('topics', 5, null, true) + '</div></section>' +
-    '<section class="' + cls(m, 'props') + '">' + qHead('02', 'props') + '<div class="stack-in">' + input('p1', 'Propuesta de tema 1', 140, 'Escribe un tema') + input('p2', 'Propuesta de tema 2', 140, 'Escribe un tema') + input('p3', 'Propuesta de tema 3', 140, 'Escribe un tema') + '</div></section>' +
+    '<section class="' + cls(m, 'props') + '">' + qHead('02', 'props', null, 'Si tienes en mente un tema que no está en la lista, escríbelo.') + input('p1', '', 140, 'Escribe un tema (opcional)') + '</section>' +
     '<section class="' + cls(m, 'resume') + '">' + qHead('03', 'resume', 'Elige al menos una', 'Selecciona todas las que quieras.') + '<div class="pills">' + resume + '</div></section>' +
     '<section class="' + cls(m, 'speaker') + '">' + qHead('04', 'speaker') + '<div class="g3">' + spk + '</div>' +
     (yes ? '<div class="spk-more">' + input('speakerTopic', '¿Qué tema podrías compartir?', 160, 'Tema que te gustaría impartir') +
       '<div class="contact">' + '<div class="contact-note">' + ICON_LOCK + '<p><strong>Datos de contacto (opcional).</strong> Se guardan en un registro separado y no se vinculan con tus respuestas de evaluación.</p></div>' +
       '<div class="g2in">' + input('cName', 'Nombre', 80, 'Opcional') + input('cMail', 'Correo o extensión', 80, 'Opcional') + '</div></div></div>' : '') +
-    '</section></div>';
-}
-function vS6(m) {
-  var a = S.a;
-  var dur = O.dur.map(function (l, i) { return '<button type="button" class="opt center disp-opt' + (a.dur === l ? ' on' : '') + '" data-act="single" data-k="dur" data-i="' + i + '">' + l + '</button>'; }).join('');
-  return '<div class="sc-wrap">' + intro('Sección ' + path().length + ' de ' + path().length, 'Diseñemos el formato ideal', 'Tus preferencias definirán horarios, duración y formatos de 2027.') +
-    '<section class="' + cls(m, 'horario') + '">' + qHead('01', 'horario', null, 'Horarios en zona horaria del centro de México.') + single('horario') +
-    (a.horario === 'Otro horario' ? '<div class="mt">' + input('horarioOtro', '¿Qué horario propones?', 60, 'Por ejemplo: 1:00 a 2:00 p. m.') + '</div>' : '') + '</section>' +
-    '<section class="' + cls(m, 'dur') + '">' + qHead('02', 'dur') + '<div class="g4">' + dur + '</div></section>' +
-    '<section class="' + cls(m, 'freq') + '">' + qHead('03', 'freq') + single('freq') + '</section>' +
-    '<section class="' + cls(m, 'formato') + '">' + qHead('04', 'formato') + single('formato') + '</section>' +
-    '<section class="' + cls(m, 'barreras') + '">' + qHead('05', 'barreras', 'Elige al menos una opción', 'Puedes seleccionar varias opciones.') + '<div class="opts">' + multi('barreras', 8, 'Ninguno') + '</div>' +
-    (a.barreras.indexOf('Otros') >= 0 ? '<div class="mt">' + input('barOtro', '¿Qué otro factor?', 160, 'Escribe aquí') + '</div>' : '') + '</section>' +
-    '<section class="' + cls(m, 'mejora') + '">' + qHead('06', 'mejora') + input('mejora', '', 800, 'Tus comentarios nos ayudan a mejorar.', true) + '<div class="counter"><span data-count="mejora">' + a.mejora.length + '</span>/800</div></section>' +
-    '<section class="' + cls(m, 'cont') + '">' + qHead('07', 'cont') + single('cont') + '</section>' +
-    '<input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"></div>';
+    '</section><input class="hp" id="website" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"></div>';
 }
 function vThanks() {
   var conf = '';
@@ -615,7 +601,7 @@ function vSurvey() {
   var steps = P.map(function (s, i) {
     return '<div class="step' + (i < idx ? ' done' : '') + (i === idx ? ' now' : '') + '"><span class="dot">' + (i < idx ? '✓' : i + 1) + '</span><span>' + STEP_LBL[s] + '</span></div>' + (i < P.length - 1 ? '<div class="step-line"></div>' : '');
   }).join('');
-  var body = { s1: vS1, mot: vMot, s2: vS2, s3: vS3, s4: vS4, s5: vS5, s6: vS6 }[S.step](m);
+  var body = { s1: vS1, mot: vMot, s2: vS2, s3: vS3, s4: vS4, s5: vS5 }[S.step](m);
   var last = idx === P.length - 1;
   var hasMiss = S.tried && Object.keys(m).length > 0;
   var center = S.err ? '<span class="err" role="alert">' + esc(S.err) + '</span>' : (hasMiss ? '<span class="err" role="alert">Responde las preguntas marcadas para continuar.</span>' : (S.demo ? '<span class="small muted-d">Modo demostración · puedes avanzar sin contestar</span>' : '<span class="small muted-d">Sección ' + (idx + 1) + ' de ' + P.length + ' · ' + STEP_LBL[S.step] + '</span>'));
@@ -663,7 +649,7 @@ function toggle(k, label, max, excl) {
   else { nx = cur.filter(function (x) { return x !== excl; }); if (nx.length >= max) return; nx = nx.concat([label]); }
   S.a[k] = nx;
 }
-var MAX = { motivos: [8], topics: [5], barreras: [8, 'Ninguno'] };
+var MAX = { motivos: [8], topics: [5], barreras: [8, 'Ninguno'], mejoras: [3, 'Nada, así está bien'] };
 
 function onClick(e) {
   var t = e.target.closest('[data-act]');
@@ -680,12 +666,15 @@ function onClick(e) {
     case 'growth': a.growth = v; break;
     case 'ses': var sid = Number(k.slice(1)); a.ses[sid] = v; S.pop = k + '-' + v; break;
     case 'np': var id = Number(k); if (a.ses[id] === 'np') delete a.ses[id]; else { a.ses[id] = 'np'; a.top = a.top.filter(function (x) { return x !== id; }); } break;
+    case 'clearSes': delete a.ses[Number(k)]; break;
     case 'markRest': active().forEach(function (s) { if (!a.ses[s.id]) a.ses[s.id] = 'np'; }); break;
     case 'top': var tid = Number(k); if (a.top.indexOf(tid) >= 0) a.top = a.top.filter(function (x) { return x !== tid; }); else if (a.top.length < 3) a.top = a.top.concat([tid]); break;
     case 'nps': a.nps = v; break;
     case 'resume': var rid = Number(k); a.resume = a.resume.indexOf(rid) >= 0 ? a.resume.filter(function (x) { return x !== rid; }) : a.resume.concat([rid]); break;
   }
   if (act === 'single' && k === 'part') { if (a.part === 'Ninguna') { a.gen = {}; a.growth = null; a.ses = {}; a.top = []; a.applied = null; a.nps = null; a.story = ''; } else a.motivos = []; }
+  if (act === 'multi' && k === 'mejoras' && a.mejoras.indexOf('Otra mejora') < 0) a.mejora = '';
+  if (act === 'single' && k === 'loc' && a.loc !== 'Otra ubicación') a.locOtra = '';
   if (act === 'single' && k === 'speaker' && a.speaker === 'No') { a.speakerTopic = ''; a.cName = ''; a.cMail = ''; }
   S.err = '';
   render();
@@ -694,6 +683,7 @@ function onInput(e) {
   var f = e.target.getAttribute('data-field');
   if (!f) return;
   S.a[f] = e.target.value;
+  var q = e.target.closest('.q'); if (q && e.target.value.trim().length >= 2) q.classList.remove('miss');
   var c = app.querySelector('[data-count="' + f + '"]');
   if (c) c.textContent = e.target.value.length;
 }
@@ -702,7 +692,7 @@ function next() {
   var P = path(), idx = P.indexOf(S.step);
   if (!S.demo && Object.keys(missing(S.step)).length) {
     S.tried = true; render();
-    var first = app.querySelector('.q.miss, .sc.miss, .rate-row.miss');
+    var first = app.querySelector('.q.miss, .ses-bar.miss, .rate-row.miss');
     if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
     return;
   }
